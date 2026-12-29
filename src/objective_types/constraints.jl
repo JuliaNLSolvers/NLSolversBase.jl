@@ -186,9 +186,11 @@ function TwiceDifferentiableConstraints(c!, lx::AbstractVector, ux::AbstractVect
         return LinearAlgebra.dot(_λ, _ccache)
     end
     hess_prep = DI.prepare_hessian(sum_constraints, autodiff, x_example, DI.Constant(λ_example), DI.Cache(ccache))
-    con_hess! = let sum_constraints = sum_constraints, hess_prep = hess_prep, autodiff = autodiff, ccache = ccache
+    hcache = zeros(T, nx, nx)
+    con_hess! = let sum_constraints = sum_constraints, hess_prep = hess_prep, autodiff = autodiff, ccache = ccache, hcache = hcache
         function (_h, _x, _λ)
-            DI.hessian!(sum_constraints, _h, hess_prep, autodiff, _x, DI.Constant(_λ), DI.Cache(ccache)) 
+            DI.hessian!(sum_constraints, hcache, hess_prep, autodiff, _x, DI.Constant(_λ), DI.Cache(ccache))
+            _h .+= hcache
             return _h
         end
     end

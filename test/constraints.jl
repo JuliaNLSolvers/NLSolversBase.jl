@@ -151,6 +151,13 @@
                 @test isapprox(jac_result, jac_result_autodiff, atol=1e-10) 
                 @test isapprox(hess_result, hess_result_autodiff, atol=1e-6) 
                 
+                # The constraint contribution must preserve the objective Hessian.
+                fill!(hess_result_autodiff, one(T))
+                fill!(hess_result, one(T))
+                odca2.h!(hess_result_autodiff, prob.initial_x, λ)
+                odc.h!(hess_result, prob.initial_x, λ)
+                @test isapprox(hess_result, hess_result_autodiff, atol = 1e-6)
+
                 fill!(hess_result_autodiff,zero(T))
                 fill!(hess_result,zero(T))
                 fill!(jac_result_autodiff,zero(T))
